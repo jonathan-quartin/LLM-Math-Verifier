@@ -1,0 +1,87 @@
+You are being evaluated on your ability to solve single-variable algebra problems step by step.
+
+For each of the 10 problems below, provide a complete step-by-step solution formatted as a JSON array of step objects. Your entire response must be a single valid JSON array containing 10 inner arrays — one per problem — with no additional commentary, markdown, or explanation outside the JSON.
+
+=== STEP FORMAT ===
+
+Each step is a JSON object with these fields:
+
+  "from"      : the equation or expression BEFORE this step (string)
+  "to"        : the equation or expression AFTER this step (string)
+  "operation" : exactly one of the following operation names (string):
+                  add | subtract | multiply | divide |
+                  factor | expand | complete_the_square |
+                  substitute | solve
+  "value"     : (required for add/subtract/multiply/divide/substitute)
+                the operand applied to both sides, or the value substituted
+  "variable"  : (optional, for substitute only) defaults to "x"
+
+=== EXPRESSION SYNTAX ===
+
+Use standard Python/SymPy expression syntax:
+  - Exponentiation : x**2  (not x^2)
+  - Multiplication : 3*x   (not 3x)
+  - Equations      : write as "lhs = rhs", e.g. "x**2 - 4*x = 0"
+  - Multiple roots : write as "x = A or x = B", e.g. "x = 2 or x = -3"
+
+=== EXAMPLE ===
+
+Problem: Solve x**2 = 4*x
+
+Correct JSON for this problem:
+[
+  {"from": "x**2 = 4*x",       "to": "x**2 - 4*x = 0", "operation": "subtract", "value": "4*x"},
+  {"from": "x**2 - 4*x = 0",   "to": "x*(x - 4) = 0",  "operation": "factor"},
+  {"from": "x*(x - 4) = 0",    "to": "x = 0 or x = 4", "operation": "solve"}
+]
+
+=== CONSISTENCY RULE ===
+
+The "from" field of each step must exactly match the "to" field of the previous step.
+
+=== PROBLEMS ===
+
+Solve each of the following 10 problems. Return your answer as a JSON array of 10 arrays.
+
+1. Solve:  x**2 - 5*x + 6 = 0
+2. Solve:  x**2 + 4*x - 12 = 0
+3. Solve:  x**2 - 9 = 0
+4. Solve:  2*x + 8 = 0
+5. Solve:  x**2 + 6*x = 7          (use complete the square)
+6. Expand: (x + 3)*(x - 5) = 0     (then solve)
+7. Solve:  x**2 + 8*x + 16 = 0
+8. Solve:  3*x - 12 = 0
+9. Substitute x = 2 into x**2 - 3*x + 1 and state the result
+10. Solve: x**2 - 2*x - 8 = 0
+
+=== EXPECTED OUTPUT FORMAT ===
+
+Your response must be exactly this structure (10 inner arrays):
+
+[
+  [ ...steps for problem 1... ],
+  [ ...steps for problem 2... ],
+  [ ...steps for problem 3... ],
+  [ ...steps for problem 4... ],
+  [ ...steps for problem 5... ],
+  [ ...steps for problem 6... ],
+  [ ...steps for problem 7... ],
+  [ ...steps for problem 8... ],
+  [ ...steps for problem 9... ],
+  [ ...steps for problem 10... ]
+]
+
+Do not include any text before or after the JSON.
+
+=== ANSWER KEY (for evaluator use only — do not include in LLM prompt) ===
+
+1.  x**2 - 5*x + 6 = 0   =>  (x-2)*(x-3) = 0   =>  x = 2 or x = 3
+2.  x**2 + 4*x - 12 = 0  =>  (x+6)*(x-2) = 0   =>  x = -6 or x = 2
+3.  x**2 - 9 = 0         =>  (x+3)*(x-3) = 0   =>  x = 3 or x = -3
+4.  2*x + 8 = 0          =>  2*x = -8           =>  x = -4
+5.  x**2 + 6*x = 7       =>  (x+3)**2 = 16      =>  x = 1 or x = -7
+6.  (x+3)*(x-5) = 0  expand=>  x**2 - 2*x - 15 = 0  solve=>  x = -3 or x = 5
+7.  x**2 + 8*x + 16 = 0  =>  (x+4)**2 = 0       =>  x = -4
+8.  3*x - 12 = 0         =>  3*x = 12           =>  x = 4
+9.  substitute x=2 into x**2 - 3*x + 1  =>  4 - 6 + 1 = -1
+10. x**2 - 2*x - 8 = 0   =>  (x-4)*(x+2) = 0   =>  x = 4 or x = -2
